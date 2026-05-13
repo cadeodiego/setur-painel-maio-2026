@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel SETUR · Projetos Maio 2026</title>
+<style>
+  :root {
+    --ink: #14213d;
+    --ink-2: #2a3a5e;
+    --ink-3: #4a5878;
+    --paper: #f7f3ea;
+    --paper-2: #fffdf7;
+    --line: #d9d2c0;
+    --line-soft: #ebe5d4;
+    --gold: #b8862b;
+    --gold-soft: #f0e3c1;
+    --crit: #a52a2a;
+    --crit-soft: #f5dcdc;
+    --urg: #c66a1b;
+    --urg-soft: #fae3cf;
+    --med: #7a6b1f;
+    --med-soft: #f0ead0;
+    --ok: #2e6e3f;
+    --ok-soft: #d9ead6;
+    --info: #2a5a8a;
+    --info-soft: #d8e5f0;
+    --muted: #8a8273;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 32px 28px 80px; }
+
+  /* HEADER */
+  header.brand {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding-bottom: 18px; border-bottom: 2px solid var(--ink);
+    margin-bottom: 28px;
+  }
+  header.brand .left .kicker {
+    text-transform: uppercase; letter-spacing: 0.18em;
+    font-size: 11px; font-weight: 600; color: var(--gold);
+    margin-bottom: 6px;
+  }
+  header.brand h1 {
+    font-family: "Charter", "Georgia", "Times New Roman", serif;
+    font-size: 32px; font-weight: 700; color: var(--ink);
+    margin: 0; line-height: 1.1;
+  }
+  header.brand .sub {
+    color: var(--ink-3); font-size: 13px; margin-top: 4px;
+    font-style: italic;
+  }
+  header.brand .right { text-align: right; font-size: 12px; color: var(--ink-3); }
+  header.brand .right .ts { font-weight: 600; color: var(--ink); }
+
+  /* STATS GRID */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--ink);
+  }
+  .stat.crit::before { background: var(--crit); }
+  .stat.urg::before { background: var(--urg); }
+  .stat.med::before { background: var(--med); }
+  .stat.ok::before { background: var(--ok); }
+  .stat.info::before { background: var(--info); }
+  .stat .label {
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 10px; font-weight: 600; color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+  .stat .val {
+    font-family: "Charter", "Georgia", serif;
+    font-size: 28px; font-weight: 700; color: var(--ink);
+    line-height: 1;
+  }
+  .stat .hint {
+    font-size: 11px; color: var(--muted); margin-top: 4px;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 14px; flex-wrap: wrap;
+    padding: 12px 14px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .toolbar label { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .toolbar select, .toolbar input[type="text"] {
+    border: 1px solid var(--line);
+    background: white;
+    padding: 6px 10px;
+    border-radius: 3px;
+    font-size: 13px;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .toolbar .spacer { flex: 1; }
+  .btn {
+    background: var(--ink); color: white;
+    border: none; padding: 8px 14px;
+    border-radius: 3px; font-size: 12px;
+    font-weight: 600; cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--ink-2); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--paper-2); }
+  .btn.danger { background: var(--crit); }
+
+  /* TABLE */
+  table.projects {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  table.projects thead th {
+    background: var(--ink);
+    color: white;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 12px 12px;
+    font-weight: 600;
+    border-bottom: 2px solid var(--gold);
+  }
+  table.projects tbody td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+    font-size: 13px;
+  }
+  table.projects tbody tr:hover td { background: rgba(184, 134, 43, 0.04); }
+  table.projects tbody tr.row-done td { opacity: 0.55; }
+  table.projects tbody tr.row-done td .ptitle { text-decoration: line-through; }
+
+  .col-num { width: 36px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .col-tag { width: 110px; }
+  .col-status { width: 160px; }
+  .col-prio { width: 130px; }
+  .col-prazo { width: 130px; }
+  .col-obs { min-width: 280px; }
+
+  /* INLINE EDIT */
+  .ptitle {
+    border: none; background: transparent;
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    width: 100%;
+    padding: 4px 6px;
+    border-radius: 2px;
+    font-family: inherit;
+    border: 1px solid transparent;
+  }
+  .ptitle:hover { background: white; border-color: var(--line-soft); }
+  .ptitle:focus { outline: none; background: white; border-color: var(--gold); }
+
+  .pquery { font-size: 10px; color: var(--gold); font-weight: 700; margin-left: 4px; }
+
+  select.cell, input.cell-date, textarea.cell-obs {
+    border: 1px solid var(--line-soft);
+    background: white;
+    padding: 5px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--ink);
+    width: 100%;
+    font-family: inherit;
+  }
+  select.cell:focus, input.cell-date:focus, textarea.cell-obs:focus {
+    outline: none; border-color: var(--gold);
+  }
+  textarea.cell-obs {
+    resize: vertical;
+    min-height: 38px;
+    line-height: 1.4;
+    font-size: 12px;
+  }
+
+  /* STATUS CHIPS via select coloring */
+  select.cell { font-weight: 600; }
+  select.cell[data-val="nao_iniciado"]   { background: #fafafa; color: var(--ink-3); }
+  select.cell[data-val="em_andamento"]   { background: var(--info-soft); color: var(--info); }
+  select.cell[data-val="bloqueado"]      { background: var(--crit-soft); color: var(--crit); }
+  select.cell[data-val="aguardando"]     { background: var(--med-soft); color: var(--med); }
+  select.cell[data-val="em_revisao"]     { background: var(--gold-soft); color: var(--gold); }
+  select.cell[data-val="concluido"]      { background: var(--ok-soft); color: var(--ok); }
+
+  select.cell[data-val="critico"] { background: var(--crit-soft); color: var(--crit); }
+  select.cell[data-val="urgente"] { background: var(--urg-soft); color: var(--urg); }
+  select.cell[data-val="alto"]    { background: var(--gold-soft); color: var(--gold); }
+  select.cell[data-val="medio"]   { background: var(--med-soft); color: var(--med); }
+  select.cell[data-val="baixo"]   { background: #f0f0f0; color: var(--muted); }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid rgba(184, 134, 43, 0.3);
+  }
+  .tag.edital   { background: #e8e0ee; color: #5e3a8a; border-color: #5e3a8a33; }
+  .tag.evento   { background: #ffe9d6; color: #b85c00; border-color: #b85c0033; }
+  .tag.terminal { background: #d6e9f5; color: #1c5a8a; border-color: #1c5a8a33; }
+  .tag.tor      { background: #f5d9e0; color: #8a2c52; border-color: #8a2c5233; }
+  .tag.juridico { background: #e0e8d6; color: #4a6b1f; border-color: #4a6b1f33; }
+  .tag.comunic  { background: #f0e3c1; color: #8a6a1f; border-color: #8a6a1f33; }
+  .tag.estrutura{ background: #d9d2c0; color: var(--ink); border-color: var(--ink-3); }
+  .tag.outro    { background: #ececec; color: var(--muted); border-color: var(--line); }
+
+  /* FOOTER */
+  footer.foot {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--muted);
+  }
+  footer.foot .save-status {
+    color: var(--ok);
+    font-weight: 600;
+  }
+  footer.foot .save-status.dirty { color: var(--urg); }
+
+  /* LEGEND */
+  .legend {
+    display: flex; gap: 18px; align-items: center;
+    font-size: 11px; color: var(--ink-3);
+    margin-top: 8px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 6px; }
+  .legend .swatch {
+    width: 12px; height: 12px; border-radius: 2px; display: inline-block;
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; }
+    .wrap { max-width: none; padding: 16px; }
+    .toolbar, .btn { display: none !important; }
+    table.projects thead th { background: white !important; color: var(--ink) !important; border-bottom: 2px solid var(--ink); }
+    select.cell, input.cell-date, textarea.cell-obs, .ptitle {
+      border: none !important; background: transparent !important;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <div class="left">
+      <div class="kicker">SETUR Itajaí · Painel Executivo</div>
+      <h1>Projetos em aberto — Maio 2026</h1>
+      <div class="sub">Visão consolidada dos editais, eventos e processos em curso na Secretaria de Turismo e Eventos.</div>
+    </div>
+    <div class="right">
+      <div>Diretoria Executiva</div>
+      <div class="ts" id="hojeData">—</div>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <section class="stats" id="stats"></section>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <label>Filtrar:</label>
+    <select id="fStatus">
+      <option value="">Todos os status</option>
+      <option value="nao_iniciado">Não iniciado</option>
+      <option value="em_andamento">Em andamento</option>
+      <option value="bloqueado">Bloqueado</option>
+      <option value="aguardando">Aguardando</option>
+      <option value="em_revisao">Em revisão</option>
+      <option value="concluido">Concluído</option>
+    </select>
+    <select id="fPrio">
+      <option value="">Todas prioridades</option>
+      <option value="critico">Crítico</option>
+      <option value="urgente">Urgente</option>
+      <option value="alto">Alto</option>
+      <option value="medio">Médio</option>
+      <option value="baixo">Baixo</option>
+    </select>
+    <select id="fTag">
+      <option value="">Todas categorias</option>
+    </select>
+    <input type="text" id="fSearch" placeholder="Buscar texto…" style="min-width:200px">
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="exportJSON()">Exportar JSON</button>
+    <button class="btn ghost" onclick="window.print()">Imprimir / PDF</button>
+    <button class="btn danger" onclick="resetAll()">Resetar dados</button>
+  </div>
+
+  <!-- TABLE -->
+  <table class="projects" id="tbl">
+    <thead>
+      <tr>
+        <th class="col-num">#</th>
+        <th>Projeto</th>
+        <th class="col-tag">Categoria</th>
+        <th class="col-status">Status</th>
+        <th class="col-prio">Prioridade</th>
+        <th class="col-prazo">Prazo</th>
+        <th class="col-obs">Observações</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="legend">
+    <span><strong>Legenda status:</strong></span>
+    <span class="item"><span class="swatch" style="background:#fafafa;border:1px solid var(--line)"></span>Não iniciado</span>
+    <span class="item"><span class="swatch" style="background:var(--info-soft)"></span>Em andamento</span>
+    <span class="item"><span class="swatch" style="background:var(--crit-soft)"></span>Bloqueado</span>
+    <span class="item"><span class="swatch" style="background:var(--med-soft)"></span>Aguardando</span>
+    <span class="item"><span class="swatch" style="background:var(--gold-soft)"></span>Em revisão</span>
+    <span class="item"><span class="swatch" style="background:var(--ok-soft)"></span>Concluído</span>
+  </div>
+
+  <footer class="foot">
+    <span>Salvo localmente no navegador (localStorage). Use <em>Exportar JSON</em> pra fazer backup.</span>
+    <span class="save-status" id="saveStatus">✓ Salvo</span>
+  </footer>
+</div>
+
+<script>
+/* --------- DADOS BASE --------- */
+const PROJETOS_BASE = [
+  { t: "Eventos — edital",                                tag: "edital",    prio: "critico" },
+  { t: "TOR — edital",                                    tag: "edital",    prio: "critico" },
+  { t: "Aplicativo do evento [?]",                        tag: "evento",    prio: "urgente" },
+  { t: "Terminal — edital + montar a parte",              tag: "terminal",  prio: "critico" },
+  { t: "Orçamento — site",                                tag: "estrutura", prio: "alto" },
+  { t: "Forno / Formato CUDA [?]",                        tag: "outro",     prio: "alto" },
+  { t: "Edital patrocínio — ① chamamento p/ eventos + TOR",                 tag: "edital", prio: "critico" },
+  { t: "Edital patrocínio — ② fundo de patrocínio p/ eventos + TOR (boat show eventos)", tag: "edital", prio: "critico" },
+  { t: "Edital aniversário",                              tag: "edital",    prio: "critico" },
+  { t: "Evento aniversário",                              tag: "evento",    prio: "critico" },
+  { t: "Comissão — TOR + eventos",                        tag: "estrutura", prio: "urgente" },
+  { t: "Chat + imagens",                                  tag: "comunic",   prio: "alto" },
+  { t: "Evento LinkedIn / MMO2 [?]",                      tag: "evento",    prio: "alto" },
+  { t: "Estacionamento [?]",                              tag: "estrutura", prio: "alto" },
+  { t: "Avisos +decididamente — Mano de CNA [?]",         tag: "comunic",   prio: "medio" },
+  { t: "Destino Bombinhas / Rio [?]",                     tag: "outro",     prio: "medio" },
+  { t: "Lei p/ vans / transporte",                        tag: "juridico",  prio: "urgente" },
+  { t: "Terminal — operação (edital)",                    tag: "terminal",  prio: "critico" },
+  { t: "Registros de preços",                             tag: "edital",    prio: "alto" },
+  { t: "Convênio — Embratur [?]",                         tag: "juridico",  prio: "alto" },
+  { t: "Desfile Marejada [?]",                            tag: "evento",    prio: "alto" },
+  { t: "LOC — TOR — rotina [?]",                          tag: "tor",       prio: "urgente" },
+  { t: "INEX Marejada [?]",                               tag: "edital",    prio: "urgente" },
+  { t: "Show aniversário — INEX",                         tag: "edital",    prio: "critico" }
+];
+
+const TAGS = {
+  edital:    "Edital",
+  evento:    "Evento",
+  terminal:  "Terminal",
+  tor:       "TOR",
+  juridico:  "Jurídico",
+  comunic:   "Comunicação",
+  estrutura: "Estrutura",
+  outro:     "Outro"
+};
+
+const STATUS_OPTS = [
+  ["nao_iniciado",  "Não iniciado"],
+  ["em_andamento",  "Em andamento"],
+  ["bloqueado",     "Bloqueado"],
+  ["aguardando",    "Aguardando"],
+  ["em_revisao",    "Em revisão"],
+  ["concluido",     "Concluído"]
+];
+
+const PRIO_OPTS = [
+  ["critico", "Crítico"],
+  ["urgente", "Urgente"],
+  ["alto",    "Alto"],
+  ["medio",   "Médio"],
+  ["baixo",   "Baixo"]
+];
+
+/* --------- ESTADO --------- */
+const STORAGE_KEY = "setur_painel_maio_2026_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) { console.warn(e); }
+  return PROJETOS_BASE.map((p, i) => ({
+    id: i,
+    titulo: p.t,
+    tag: p.tag,
+    status: "nao_iniciado",
+    prioridade: p.prio,
+    prazo: "",
+    obs: ""
+  }));
+}
+
+let STATE = loadState();
+let DIRTY_TIMER = null;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+  const el = document.getElementById("saveStatus");
+  el.textContent = "✓ Salvo " + new Date().toLocaleTimeString("pt-BR");
+  el.classList.remove("dirty");
+}
+function markDirty() {
+  const el = document.getElementById("saveStatus");
+  el.textContent = "● Salvando…";
+  el.classList.add("dirty");
+  clearTimeout(DIRTY_TIMER);
+  DIRTY_TIMER = setTimeout(saveState, 250);
+}
+
+/* --------- RENDER --------- */
+function renderStats() {
+  const total = STATE.length;
+  const by = { nao_iniciado:0, em_andamento:0, bloqueado:0, aguardando:0, em_revisao:0, concluido:0 };
+  const prio = { critico:0, urgente:0 };
+  STATE.forEach(p => { by[p.status]++; if (prio[p.prioridade] !== undefined) prio[p.prioridade]++; });
+  const pct = total ? Math.round(by.concluido / total * 100) : 0;
+
+  const stats = [
+    { cls:"",     label:"Total",           val: total,            hint:"projetos em aberto" },
+    { cls:"crit", label:"Críticos",        val: prio.critico,     hint:"prioridade máxima" },
+    { cls:"urg",  label:"Urgentes",        val: prio.urgente,     hint:"alta prioridade" },
+    { cls:"info", label:"Em andamento",    val: by.em_andamento,  hint:"em execução" },
+    { cls:"med",  label:"Bloqueados",      val: by.bloqueado + by.aguardando, hint:"travados / aguardando" },
+    { cls:"ok",   label:"Concluídos",      val: by.concluido,     hint: pct + "% do total" }
+  ];
+  document.getElementById("stats").innerHTML = stats.map(s => `
+    <div class="stat ${s.cls}">
+      <div class="label">${s.label}</div>
+      <div class="val">${s.val}</div>
+      <div class="hint">${s.hint}</div>
+    </div>
+  `).join("");
+}
+
+function renderTagFilter() {
+  const el = document.getElementById("fTag");
+  const used = [...new Set(STATE.map(p => p.tag))];
+  el.innerHTML = '<option value="">Todas categorias</option>' +
+    used.map(t => `<option value="${t}">${TAGS[t] || t}</option>`).join("");
+}
+
+function rowHTML(p, i) {
+  const statusOpts = STATUS_OPTS.map(([v,l]) => `<option value="${v}" ${p.status===v?"selected":""}>${l}</option>`).join("");
+  const prioOpts   = PRIO_OPTS.map(([v,l])   => `<option value="${v}" ${p.prioridade===v?"selected":""}>${l}</option>`).join("");
+  const tagOpts    = Object.entries(TAGS).map(([v,l]) => `<option value="${v}" ${p.tag===v?"selected":""}>${l}</option>`).join("");
+  const doneClass  = p.status === "concluido" ? "row-done" : "";
+  const hasQuery   = /\[\?\]/.test(p.titulo);
+  return `
+    <tr class="${doneClass}" data-id="${p.id}">
+      <td class="col-num">${i+1}</td>
+      <td>
+        <input class="ptitle" value="${escapeAttr(p.titulo)}" data-field="titulo" />
+        ${hasQuery ? '<div class="pquery">⚠ confirmar nome</div>' : ''}
+      </td>
+      <td class="col-tag">
+        <select class="cell" data-field="tag" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">${tagOpts}</select>
+      </td>
+      <td class="col-status">
+        <select class="cell" data-field="status" data-val="${p.status}">${statusOpts}</select>
+      </td>
+      <td class="col-prio">
+        <select class="cell" data-field="prioridade" data-val="${p.prioridade}">${prioOpts}</select>
+      </td>
+      <td class="col-prazo">
+        <input class="cell-date" type="date" data-field="prazo" value="${p.prazo || ''}" />
+      </td>
+      <td class="col-obs">
+        <textarea class="cell-obs" data-field="obs" rows="1" placeholder="Notas, bloqueios, próximos passos…">${escapeHTML(p.obs || "")}</textarea>
+      </td>
+    </tr>
+  `;
+}
+
+function escapeAttr(s) { return (s||"").replace(/"/g,"&quot;"); }
+function escapeHTML(s) { return (s||"").replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c])); }
+
+function applyFilters(rows) {
+  const fs = document.getElementById("fStatus").value;
+  const fp = document.getElementById("fPrio").value;
+  const ft = document.getElementById("fTag").value;
+  const q  = document.getElementById("fSearch").value.toLowerCase().trim();
+  return rows.filter(p => {
+    if (fs && p.status !== fs) return false;
+    if (fp && p.prioridade !== fp) return false;
+    if (ft && p.tag !== ft) return false;
+    if (q) {
+      const blob = (p.titulo + " " + p.obs + " " + TAGS[p.tag]).toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+const PRIO_ORDER = { critico:0, urgente:1, alto:2, medio:3, baixo:4 };
+const STATUS_ORDER = { bloqueado:0, em_andamento:1, aguardando:2, em_revisao:3, nao_iniciado:4, concluido:5 };
+
+function renderTable() {
+  let rows = STATE.slice();
+  rows.sort((a,b) => {
+    const sa = STATUS_ORDER[a.status], sb = STATUS_ORDER[b.status];
+    if (sa !== sb) return sa - sb;
+    return PRIO_ORDER[a.prioridade] - PRIO_ORDER[b.prioridade];
+  });
+  rows = applyFilters(rows);
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = rows.map((p, i) => rowHTML(p, i)).join("");
+  bindRowEvents();
+}
+
+function bindRowEvents() {
+  document.querySelectorAll("#tbody tr").forEach(tr => {
+    const id = +tr.dataset.id;
+    tr.querySelectorAll("[data-field]").forEach(el => {
+      const field = el.dataset.field;
+      const evt = (el.tagName === "SELECT") ? "change" : "input";
+      el.addEventListener(evt, () => {
+        const p = STATE.find(x => x.id === id);
+        if (!p) return;
+        p[field] = el.value;
+        if (el.tagName === "SELECT" && (field === "status" || field === "prioridade")) {
+          el.dataset.val = el.value;
+        }
+        markDirty();
+        if (field === "status") {
+          renderStats();
+          tr.classList.toggle("row-done", p.status === "concluido");
+        }
+        if (field === "prioridade") renderStats();
+        if (field === "tag") renderTagFilter();
+      });
+    });
+  });
+}
+
+/* --------- AÇÕES --------- */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "painel-setur-maio-2026.json";
+  a.click();
+}
+function resetAll() {
+  if (!confirm("Resetar todos os dados? Recomendado exportar JSON antes.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  STATE = loadState();
+  renderAll();
+}
+
+/* --------- INIT --------- */
+function renderAll() {
+  renderStats();
+  renderTagFilter();
+  renderTable();
+}
+document.getElementById("hojeData").textContent =
+  new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+
+["fStatus","fPrio","fTag","fSearch"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderTable);
+  document.getElementById(id).addEventListener("change", renderTable);
+});
+
+renderAll();
+saveState();
+</script>
+</body>
+</html>
